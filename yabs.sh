@@ -327,7 +327,7 @@ echo -e "Swap       : $TOTAL_SWAP"
 # total disk size is calculated by adding all mounted filesystems of the types listed below, counting each
 # source device only once so filesystems mounted multiple times (e.g. btrfs subvolumes, bind mounts) are
 # not double counted; only filtered mounts are stat'd so network mounts (nfs/cifs) are never touched
-DISK_FS_TYPES="simfs ext2 ext3 ext4 btrfs xfs vfat exfat ntfs swap"
+DISK_FS_TYPES="simfs ext2 ext3 ext4 btrfs xfs vfat exfat ntfs zfs swap"
 TOTAL_DISK_RAW=$(while read -r FS_SRC FS_MNT FS_TYPE _; do
 	case " $DISK_FS_TYPES " in *" $FS_TYPE "*)
 		# mount points are octal-escaped in /proc/mounts (e.g. "\040" for spaces), decode before use
@@ -335,7 +335,7 @@ TOTAL_DISK_RAW=$(while read -r FS_SRC FS_MNT FS_TYPE _; do
 	esac
 done 2>/dev/null < /proc/mounts | awk 'NF == 3 && !seen[$1]++ { total += $2 * $3 / 1024 } END { if (total > 0) printf "%d\n", total }')
 # fall back to the df-based calculation if the above produced nothing (e.g. stat or /proc/mounts unavailable)
-[[ -z $TOTAL_DISK_RAW ]] && TOTAL_DISK_RAW=$(df -t simfs -t ext2 -t ext3 -t ext4 -t btrfs -t xfs -t vfat -t exfat -t ntfs -t swap --total 2>/dev/null | grep total | awk '{ print $2 }')
+[[ -z $TOTAL_DISK_RAW ]] && TOTAL_DISK_RAW=$(df -t simfs -t ext2 -t ext3 -t ext4 -t btrfs -t xfs -t vfat -t exfat -t ntfs -t swap  -t zfs --total 2>/dev/null | grep total | awk '{ print $2 }')
 TOTAL_DISK=$(format_size "$TOTAL_DISK_RAW")
 echo -e "Disk       : $TOTAL_DISK"
 DISTRO=$(grep 'PRETTY_NAME' /etc/os-release | cut -d '"' -f 2 )
