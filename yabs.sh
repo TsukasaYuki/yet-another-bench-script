@@ -1,4 +1,4 @@
-#!/bin/bash
+﻿#!/bin/bash
 
 # Yet Another Bench Script by Mason Rowe
 # Initial Oct 2019; Last update Oct 2026
